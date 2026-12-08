@@ -1,0 +1,9 @@
+# derleme ciktilari
+build/
+.dart_tool/
+# sunucunun dagittigi Flutter web derlemesi (app'ten uretilir)
+server/web/app/
+# imza bilgisi
+key.properties
+*.jks
+*.keystore

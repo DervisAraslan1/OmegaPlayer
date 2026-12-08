@@ -1,0 +1,696 @@
+<title>Omega Sunucu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: solda dikey menü (telefonda alt sekme çubuğu), sağda içerik; Omega Player ile aynı karanlık sinema dili, sabit amber vurgu. */
+:root{
+  color-scheme: dark;
+  --bg:#07080d; --bg-2:#0e1018; --card:#11131c; --card-2:#161925; --line:rgba(220,228,255,.08); --line-2:rgba(220,228,255,.14);
+  --fg:#eef0f7; --fg-dim:#a3a8bb; --fg-faint:#666c82;
+  --accent:#ffb36b; --accent-2:#ff6f61; --ok:#3ddc97; --warn:#ffd166; --bad:#ff7a7a;
+  --f-display:'Unbounded','Segoe UI',system-ui,sans-serif;
+  --f-body:'Manrope','Segoe UI',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+svg{display:block}
+.mono{font-family:var(--f-mono)}
+
+.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100%}
+aside.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:22px 14px 18px max(14px, env(safe-area-inset-left,0px));border-right:1px solid var(--line);background:linear-gradient(180deg,#090a11,#07080d)}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 22px;font-family:var(--f-display);font-weight:600;letter-spacing:.16em;font-size:14px}
+.brand svg{width:28px;height:25px;color:var(--accent);filter:drop-shadow(0 0 10px rgba(255,179,107,.55))}
+.brand small{display:block;font-family:var(--f-body);font-weight:700;letter-spacing:.32em;font-size:9px;color:var(--fg-dim);margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav a{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:11px;color:var(--fg-dim);text-decoration:none;font-weight:600;transition:background .2s,color .2s;position:relative}
+.nav a svg{width:19px;height:19px;flex:none}
+.nav a:hover{background:rgba(255,255,255,.04);color:var(--fg)}
+.nav a.on{background:rgba(255,179,107,.1);color:var(--fg)}
+.nav a.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.nav a.on svg{color:var(--accent)}
+.nav .badge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--accent);color:#1a0f05}
+.nav .badge.soft{background:rgba(255,255,255,.08);color:var(--fg-dim)}
+.side-foot{margin-top:auto;padding:14px 12px 0;border-top:1px solid var(--line);font-size:12px;color:var(--fg-faint);display:flex;flex-direction:column;gap:4px}
+.side-foot b{color:var(--fg-dim);font-weight:600}
+
+main{min-width:0;padding:26px max(16px, env(safe-area-inset-right,0px)) 80px 34px}
+.mock{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 14px;border-radius:12px;border:1px dashed rgba(255,209,102,.35);background:rgba(255,209,102,.06);color:#f3dfa8;font-size:13px}
+.mock svg{width:17px;height:17px;flex:none}
+.page-h{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:22px}
+.page-h h1{font-family:var(--f-display);font-weight:600;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;margin:0;line-height:1.1}
+.page-h p{margin:6px 0 0;color:var(--fg-dim);max-width:62ch}
+.page-h .act{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 16px;border-radius:11px;font-weight:700;font-size:13.5px;white-space:nowrap;transition:background .2s,transform .2s,box-shadow .3s,opacity .2s}
+.btn svg{width:17px;height:17px}
+.btn.pri{background:var(--accent);color:#1a0f05;box-shadow:0 10px 30px -12px rgba(255,179,107,.8)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:0 14px 36px -10px rgba(255,179,107,.95)}
+.btn.sec{background:rgba(255,255,255,.06);border:1px solid var(--line-2)}
+.btn.sec:hover{background:rgba(255,255,255,.1)}
+.btn.dng{color:var(--bad);background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.25)}
+.btn.dng:hover{background:rgba(255,122,122,.14)}
+.btn.sm{height:32px;padding:0 12px;border-radius:9px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.ib{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--fg-dim);transition:background .2s,color .2s}
+.ib:hover{background:rgba(255,255,255,.07);color:var(--fg)}
+.ib svg{width:17px;height:17px}
+.ib.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.card-h{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
+.card-h h2{font-family:var(--f-display);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-dim);margin:0}
+.card-h .r{margin-left:auto}
+.card-b{padding:16px 18px 18px}
+
+/* genel bakış */
+.hero{position:relative;overflow:hidden;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:16px;
+  background:radial-gradient(90% 140% at 0% 0%,rgba(255,179,107,.16),transparent 60%),radial-gradient(60% 120% at 100% 100%,rgba(255,111,97,.1),transparent 60%),var(--card)}
+.hero .st{display:flex;align-items:center;gap:12px;font-family:var(--f-display);font-weight:600;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.01em}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:ping 2.2s infinite}
+.pulse.off{background:var(--bad);animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 12px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+.hero .sub{margin-top:8px;color:var(--fg-dim);display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px}
+.addr{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:6px 6px 6px 14px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line-2);font-family:var(--f-mono);font-size:14px;max-width:100%}
+.addr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero-omega{width:120px;height:104px;color:rgba(255,179,107,.18)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:16px 18px}
+.stat .k{font-size:12px;color:var(--fg-faint);font-weight:600;letter-spacing:.04em}
+.stat .v{font-family:var(--f-display);font-weight:600;font-size:28px;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .v small{font-size:14px;color:var(--fg-dim);font-weight:500;margin-left:4px}
+.stat .n{font-size:12px;color:var(--fg-dim);margin-top:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.stream{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0}
+.stream+.stream{border-top:1px solid var(--line)}
+.thumb{width:52px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--card-2);position:relative;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.wide{width:96px;aspect-ratio:16/9}
+.ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:5px;font-family:var(--f-display);font-weight:700;font-size:8px;line-height:1;text-transform:uppercase;letter-spacing:-.01em}
+.stream b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stream .d{font-size:12.5px;color:var(--fg-dim);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stream .d svg{width:14px;height:14px}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;box-shadow:0 0 10px rgba(255,179,107,.6);transition:width .6s}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid var(--line-2);color:var(--fg-dim)}
+.chip svg{width:13px;height:13px}
+.chip.ok{color:var(--ok);border-color:rgba(61,220,151,.3);background:rgba(61,220,151,.07)}
+.chip.warn{color:var(--warn);border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.07)}
+.chip.bad{color:var(--bad);border-color:rgba(255,122,122,.3);background:rgba(255,122,122,.07)}
+.chip.acc{color:var(--accent);border-color:rgba(255,179,107,.35);background:rgba(255,179,107,.08)}
+.empty{padding:26px 10px;text-align:center;color:var(--fg-faint);font-size:13.5px}
+.scan .file{font-family:var(--f-mono);font-size:12px;color:var(--fg-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:10px}
+.scan .num{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--fg-dim);font-variant-numeric:tabular-nums}
+.scan .bar{height:6px}
+.scan .bar i{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.scan .bar.run i{background-size:200% 100%;animation:sheen 1.4s linear infinite;background-image:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent))}
+@keyframes sheen{to{background-position:-200% 0}}
+.recent{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.recent .thumb{width:86px}
+
+/* kütüphaneler */
+.libs{display:flex;flex-direction:column;gap:10px}
+.lib{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:16px 18px;transition:border-color .3s,opacity .3s}
+.lib.off{opacity:.55}
+.lib .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(255,179,107,.1);color:var(--accent)}
+.lib .ic svg{width:22px;height:22px}
+.lib b{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lib .p{font-family:var(--f-mono);font-size:12px;color:var(--fg-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.lib .m{font-size:12.5px;color:var(--fg-dim);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.lib .acts{display:flex;align-items:center;gap:4px}
+.sw{position:relative;width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.12);transition:background .25s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(18px)}
+
+/* eşleşmeyenler */
+.um{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.umc{overflow:hidden;display:flex;flex-direction:column}
+.umc .thumb{width:100%;aspect-ratio:16/9;border-radius:0}
+.umc .ti{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.umc .f{font-family:var(--f-mono);font-size:12px;word-break:break-all;color:var(--fg)}
+.umc .g{font-size:12px;color:var(--fg-faint)}
+.umc .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.tag{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff}
+
+/* cihazlar */
+.devs{display:flex;flex-direction:column}
+.dev{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 18px}
+.dev+.dev{border-top:1px solid var(--line)}
+.dev .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.05)}
+.dev .ic svg{width:20px;height:20px}
+.dev b{font-size:14.5px}
+.dev .s{font-size:12.5px;color:var(--fg-faint)}
+.pend{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px;margin-bottom:14px;border-color:rgba(255,179,107,.4);background:radial-gradient(80% 160% at 0% 50%,rgba(255,179,107,.12),transparent 70%),var(--card);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 1px rgba(255,179,107,.25),0 10px 50px -20px rgba(255,179,107,.6)}}
+.pend .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,179,107,.14);color:var(--accent)}
+.pend .ic svg{width:24px;height:24px}
+.pend b{font-size:15.5px}
+.pend .s{font-size:13px;color:var(--fg-dim)}
+.pend .bt{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ayarlar */
+.form{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center;padding:18px}
+.row+.row{border-top:1px solid var(--line)}
+.row label,.row .lb{font-weight:700;font-size:14px;display:block}
+.row .hint{font-size:12.5px;color:var(--fg-faint);margin-top:3px}
+.inp{width:100%;height:42px;padding:0 13px;border-radius:11px;background:rgba(0,0,0,.35);border:1px solid var(--line-2);outline:none;transition:border-color .2s,box-shadow .2s}
+.inp:focus{border-color:rgba(255,179,107,.6);box-shadow:0 0 0 3px rgba(255,179,107,.15)}
+.inp.mono{font-family:var(--f-mono);font-size:13px}
+.ig{display:flex;gap:8px;align-items:center}
+.seg{display:inline-grid;grid-auto-flow:column;gap:3px;padding:3px;border-radius:11px;background:rgba(255,255,255,.06);justify-self:start}
+.seg button{height:34px;padding:0 14px;border-radius:9px;font-weight:700;font-size:13px;color:var(--fg-dim);transition:background .2s,color .2s}
+.seg button.on{background:rgba(255,255,255,.93);color:#0a0b10}
+.row .sw{justify-self:start}
+.save-bar{display:flex;justify-content:flex-end;gap:10px;padding:16px 18px;border-top:1px solid var(--line)}
+
+/* modal */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(3,4,8,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px max(16px, env(safe-area-inset-right,0px)) 20px max(16px, env(safe-area-inset-left,0px));opacity:0;transition:opacity .25s}
+.scrim.show{opacity:1}
+.modal{width:min(640px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line-2);border-radius:20px;box-shadow:0 40px 100px -30px rgba(0,0,0,.9);transform:translateY(14px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.scrim.show .modal{transform:none}
+.modal-h{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.modal-h h3{margin:0;font-family:var(--f-display);font-weight:500;font-size:17px}
+.modal-h .ib{margin-left:auto}
+.modal-b{padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:16px 20px;border-top:1px solid var(--line)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--f-mono);font-size:12.5px}
+.crumbs button{padding:4px 8px;border-radius:7px;color:var(--fg-dim)}
+.crumbs button:hover{background:rgba(255,255,255,.06);color:var(--fg)}
+.crumbs button:last-child{color:var(--fg);background:rgba(255,179,107,.1)}
+.crumbs i{color:var(--fg-faint);font-style:normal}
+.dirs{border:1px solid var(--line);border-radius:14px;max-height:300px;overflow-y:auto}
+.dir{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;text-align:left;transition:background .15s}
+.dir+.dir{border-top:1px solid var(--line)}
+.dir:hover{background:rgba(255,255,255,.04)}
+.dir svg{width:18px;height:18px;color:var(--accent);flex:none}
+.dir span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dir .chev{color:var(--fg-faint)}
+.picked{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(255,179,107,.07);border:1px solid rgba(255,179,107,.25);font-family:var(--f-mono);font-size:13px;word-break:break-all}
+.picked svg{width:18px;height:18px;color:var(--accent);flex:none}
+.fl{display:flex;flex-direction:column;gap:7px}
+.fl > span,.fl > label{font-size:12.5px;font-weight:700;color:var(--fg-dim)}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kind{padding:12px 10px;border-radius:12px;border:1px solid var(--line-2);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--fg-dim);transition:border-color .2s,background .2s,color .2s}
+.kind svg{width:20px;height:20px}
+.kind.on{border-color:var(--accent);background:rgba(255,179,107,.1);color:var(--fg)}
+.kind.on svg{color:var(--accent)}
+.results{display:flex;flex-direction:column;gap:8px}
+.res{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:12px;border:1px solid var(--line);text-align:left;transition:border-color .2s,background .2s}
+.res:hover{background:rgba(255,255,255,.03)}
+.res.on{border-color:var(--accent);background:rgba(255,179,107,.07)}
+.res .thumb{width:44px}
+.res b{font-size:14px}
+.res p{margin:2px 0 0;font-size:12px;color:var(--fg-faint);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res .ok{width:18px;color:var(--fg-faint);opacity:0}
+.res.on .ok{opacity:1;color:var(--accent)}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);z-index:60;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:13px;background:rgba(22,25,37,.96);border:1px solid var(--line-2);box-shadow:0 20px 50px -20px rgba(0,0,0,.9);font-size:13.5px;opacity:0;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:calc(100vw - 32px);width:max-content}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:17px;height:17px;color:var(--accent);flex:none}
+.view{animation:viewIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:1100px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .grid2{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside.side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:40;flex-direction:row;padding:8px max(10px, env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px, env(safe-area-inset-left,0px));border-right:0;border-top:1px solid var(--line);background:rgba(9,10,16,.96);backdrop-filter:blur(14px)}
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:row;flex:1;justify-content:space-around}
+  .nav a{flex-direction:column;height:auto;padding:6px 2px;gap:3px;font-size:10.5px;flex:1;justify-content:center;text-align:center;min-width:0}
+  .nav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav a.on::before{display:none}
+  .nav .badge{position:absolute;top:0;right:calc(50% - 22px);margin:0;height:17px;min-width:17px;font-size:10px}
+  main{padding:20px max(16px, env(safe-area-inset-right,0px)) 110px max(16px, env(safe-area-inset-left,0px))}
+  .hero{grid-template-columns:minmax(0,1fr)} .hero-omega{display:none}
+  .lib{grid-template-columns:42px minmax(0,1fr)} .lib .m{display:none} .lib .acts{grid-column:1 / -1;justify-content:flex-end}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dev{grid-template-columns:42px minmax(0,1fr) auto} .dev .chip{display:none}
+  .pend{grid-template-columns:minmax(0,1fr)} .pend .ic{display:none}
+}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important} }
+</style>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 120 104" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 96 H40 L38.2 77.1 A38 38 0 1 1 81.8 77.1 L80 96 H106"/></svg>
+      <span>OMEGA<small>SUNUCU</small></span>
+    </div>
+    <nav class="nav" id="nav" aria-label="Panel bölümleri"></nav>
+    <div class="side-foot" id="foot"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  home: svg('<path d="M4 11l8-6.5 8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>'),
+  lib: svg('<path d="M4 5h4v15H4zM10 5h4v15h-4zM15.5 6l3.6-1 3.4 14.2-3.6 1z"/>'),
+  wand: svg('<path d="M4 20L14 10M15 4v3M18.5 5.5l-2 2M20 9h-3M12 3.5l.8 1.7M9 6.5l1.7.8"/>'),
+  dev: svg('<rect x="2.5" y="4" width="13" height="10" rx="1.6"/><path d="M6 18h6M9 14v4"/><rect x="17" y="8" width="4.5" height="11" rx="1.2"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5l2.6-1.5M17.2 8l2.6-1.5"/><circle cx="12" cy="12" r="7"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+  drive: svg('<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13l2.5-8h9L19 13M16.5 16.5h.01"/>'),
+  chev: svg('<path d="M9 5l7 7-7 7"/>'),
+  up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  refresh: svg('<path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3.5v5h-5"/>'),
+  trash: svg('<path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>'),
+  copy: svg('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V5.5a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/>'),
+  film: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'),
+  tv: svg('<rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8 21h8M9 2.5l3 2.5 3-2.5"/>'),
+  fire: svg('<path d="M12 21c-4 0-6.5-2.6-6.5-6 0-3.5 3-5.4 3.6-9 2.6 1.6 3.4 3.8 3.2 6 1.1-.4 1.9-1.4 2.2-2.8 1.8 1.6 4 3.6 4 6.4 0 3.2-2.5 5.4-6.5 5.4z"/>'),
+  mix: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'),
+  phone: svg('<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.4h2"/>'),
+  web: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+  pc: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/>'),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  ban: svg('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'),
+  key: svg('<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M18.5 4.5L21 7"/>'),
+  bolt: svg('<path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/>'),
+  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/>'),
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')
+};
+const KINDS = { film: ['Film', I.film], dizi: ['Dizi', I.tv], ambiyans: ['Ambiyans', I.fire], karisik: ['Karışık', I.mix] };
+const PLAT = { tv: I.tv, android: I.phone, ios: I.phone, web: I.web, windows: I.pc };
+
+const fmtSize = b => { if (!b) return '0 B'; const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return `${b.toFixed(b < 10 && i > 2 ? 1 : 0).replace('.', ',')} ${u[i]}`; };
+const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
+const fmtUp = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} gün ${h} sa` : h ? `${h} sa ${m} dk` : `${m} dk`; };
+const ago = ts => { if (!ts) return 'hiç'; const s = (Date.now() - ts) / 1000; if (s < 60) return 'şimdi'; if (s < 3600) return `${Math.floor(s / 60)} dk önce`; if (s < 86400) return `${Math.floor(s / 3600)} sa önce`; return `${Math.floor(s / 86400)} gün önce`; };
+let toastT;
+const toast = (html, icon = I.check) => { const t = $('#toast'); t.innerHTML = icon + `<span>${html}</span>`; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); };
+
+/* ============ veri katmanı: gerçek sunucu ya da örnek veri ============ */
+const API = {
+  live: false,
+  async probe() {
+    try { const r = await fetch('api/status', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); if (!j || !j.name) throw 0; this.live = true; }
+    catch (e) { this.live = false; }
+  },
+  async call(method, path, body) {
+    if (!this.live) return Mock.handle(method, path, body);
+    const r = await fetch('api/' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    let j = null; try { j = await r.json(); } catch (e) { /* boş yanıt */ }
+    if (!r.ok) throw new Error((j && j.error) || `Sunucu ${r.status} döndü`);
+    return j;
+  },
+  get(p) { return this.call('GET', p); },
+  post(p, b) { return this.call('POST', p, b || {}); },
+  patch(p, b) { return this.call('PATCH', p, b); },
+  del(p) { return this.call('DELETE', p); }
+};
+const hueOf = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+const img = (url, title, hue, wide) => url
+  ? `<img src="${esc(url)}" alt="" loading="lazy">`
+  : `<span class="ph" style="background:linear-gradient(160deg,hsl(${hue ?? hueOf(title)} 60% 38%),hsl(${((hue ?? hueOf(title)) + 40) % 360} 55% 12%));${wide ? 'font-size:10px' : ''}">${esc(title)}</span>`;
+
+const Mock = (() => {
+  const T0 = Date.now();
+  const db = {
+    settings: { serverName: 'OMEGA-PC', port: 8420, transcodeQuality: '1080p', autostart: true, tmdbKeySet: true, tmdbKeyHint: '••••800d' },
+    libraries: [
+      { id: 'l1', name: 'Filmler', path: 'C:\\Filmler', kind: 'film', enabled: true, items: 214, sizeBytes: 1.24e12, lastScan: Date.now() - 6e5 },
+      { id: 'l2', name: 'Diziler', path: 'D:\\Diziler', kind: 'dizi', enabled: true, items: 168, sizeBytes: 6.4e11, lastScan: Date.now() - 36e5 },
+      { id: 'l3', name: 'Ambiyans', path: 'D:\\Ambiyans', kind: 'ambiyans', enabled: true, items: 30, sizeBytes: 8.2e10, lastScan: Date.now() - 864e5 }
+    ],
+    devices: [
+      { id: 'd4', name: 'Galaxy Tab S9', platform: 'android', status: 'pending', ip: '192.168.1.41', lastSeen: Date.now() - 2e4 },
+      { id: 'd1', name: 'Mi TV Stick 4K', platform: 'tv', status: 'approved', ip: '192.168.1.33', lastSeen: Date.now() - 3e4 },
+      { id: 'd2', name: 'Telefon', platform: 'android', status: 'approved', ip: '192.168.1.29', lastSeen: Date.now() - 9e5 },
+      { id: 'd3', name: 'Chrome · salon dizüstü', platform: 'web', status: 'approved', ip: '192.168.1.37', lastSeen: Date.now() - 7e4 }
+    ],
+    unmatched: [
+      { id: 'u1', file: 'konser_kayit.mkv', durationSec: 5230, height: 1080, vcodec: 'h264', sizeBytes: 4.4e9, hue: 300, frame: '12:40' },
+      { id: 'u2', file: 'VID_20250812_194455.mp4', durationSec: 418, height: 2160, vcodec: 'hevc', sizeBytes: 1.9e9, hue: 20, frame: '1:05' },
+      { id: 'u3', file: 'film_final_v2.mkv', durationSec: 6120, height: 800, vcodec: 'h264', sizeBytes: 3.1e9, hue: 210, frame: '34:12' },
+      { id: 'u4', file: 'Belgesel.Kapadokya.2019.mkv', durationSec: 2890, height: 2160, vcodec: 'hevc', sizeBytes: 5.6e9, hue: 28, frame: '8:20' },
+      { id: 'u5', file: 'somine_4k_3saat.mp4', durationSec: 10800, height: 2160, vcodec: 'hevc', sizeBytes: 9.4e9, hue: 14, frame: '22:00' }
+    ],
+    recent: [['Deep Field', 260], ['Low Tide', 330], ['Lantern Woods', 150], ['Neon Rain', 300], ['Saltwind', 35], ['Glasshouse', 200], ['Kuzey Işıkları', 165], ['Paper Moons', 45]],
+    scan: { active: true, done: 37, total: 52, current: 'C:\\Filmler\\Deep Field (2024)\\Deep.Field.2024.2160p.mkv' },
+    streams: [
+      { device: 'Mi TV Stick 4K', platform: 'tv', title: 'Neon Rain', subtitle: '2. sezon · 4. bölüm', mode: 'direct', position: 1690, duration: 3120, hue: 300 },
+      { device: 'Chrome · salon dizüstü', platform: 'web', title: 'Lantern Woods', subtitle: '2022 · Film', mode: 'transcode', position: 1820, duration: 5760, hue: 150 }
+    ]
+  };
+  const FILES = ['Low.Tide.2023.2160p.mkv', 'Saltwind.2021.1080p.mp4', 'Paper.Moons.2020.mkv', 'Glasshouse.2024.2160p.mkv', 'Night.Ferry.2019.mkv'];
+  setInterval(() => {
+    db.streams.forEach(s => { s.position = Math.min(s.duration, s.position + 2); });
+    const sc = db.scan;
+    if (sc.active) {
+      sc.done = Math.min(sc.total, sc.done + 1); sc.current = 'C:\\Filmler\\' + FILES[sc.done % FILES.length];
+      if (sc.done >= sc.total) { sc.active = false; db.libraries.forEach(l => { if (l.scanning) { l.scanning = false; l.lastScan = Date.now(); if (!l.items) { l.items = 9; l.sizeBytes = 2.3e10; } } }); }
+    }
+  }, 2000);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const TREE = {
+    'C:\\': ['Filmler', 'Kullanıcılar', 'Program Files', 'Windows'], 'D:\\': ['Ambiyans', 'Diziler', 'Yedek', 'Oyunlar'], 'E:\\': ['videolar', 'DCIM'],
+    'C:\\Filmler': ['telefon', 'Low Tide (2023)', 'Deep Field (2024)'], 'C:\\Kullanıcılar': ['Omega', 'Ortak'], 'C:\\Kullanıcılar\\Omega': ['Videolar', 'Masaüstü', 'İndirilenler'],
+    'D:\\Yedek': ['Tatil 2025', 'Eski filmler'], 'E:\\videolar': ['klipler']
+  };
+  return {
+    async handle(m, p, b) {
+      await wait(m === 'GET' ? 120 : 380);
+      const [path, q] = p.split('?'), qs = new URLSearchParams(q || ''), seg = path.split('/');
+      if (path === 'status') return {
+        name: db.settings.serverName, version: '0.1.0', address: '192.168.1.24', port: db.settings.port, uptimeSec: (Date.now() - T0) / 1000 + 11520,
+        items: db.libraries.filter(l => l.enabled).reduce((a, l) => a + l.items, 0), sizeBytes: db.libraries.reduce((a, l) => a + l.sizeBytes, 0),
+        libraries: db.libraries.length, unmatched: db.unmatched.length, pendingDevices: db.devices.filter(d => d.status === 'pending').length,
+        scan: { ...db.scan }, streams: db.streams.map(s => ({ ...s })), tmdb: { configured: db.settings.tmdbKeySet },
+        recent: db.recent.map(([title, hue], i) => ({ id: 'r' + i, title, hue, posterUrl: null }))
+      };
+      if (seg[0] === 'libraries') {
+        if (m === 'GET') return db.libraries.map(l => ({ ...l }));
+        if (m === 'POST' && seg.length === 1) {
+          if (!b.path) throw new Error('Klasör seçilmedi');
+          if (db.libraries.some(l => l.path.toLowerCase() === b.path.toLowerCase())) throw new Error('Bu klasör zaten ekli');
+          const l = { id: 'l' + Date.now(), name: b.name || b.path.split('\\').filter(Boolean).pop(), path: b.path, kind: b.kind || 'karisik', enabled: true, items: 0, sizeBytes: 0, lastScan: null, scanning: true };
+          db.libraries.push(l); Object.assign(db.scan, { active: true, done: 0, total: 9 });
+          return l;
+        }
+        const l = db.libraries.find(x => x.id === seg[1]); if (!l) throw new Error('Kütüphane bulunamadı');
+        if (seg[2] === 'scan') { l.scanning = true; Object.assign(db.scan, { active: true, done: 0, total: Math.min(30, l.items || 9) }); return { ok: true }; }
+        if (m === 'PATCH') { Object.assign(l, b); return l; }
+        if (m === 'DELETE') { db.libraries = db.libraries.filter(x => x !== l); return { ok: true }; }
+      }
+      if (path === 'browse') {
+        const at = qs.get('path') || '';
+        if (!at) return { path: '', parent: null, dirs: [['C:\\', 'C:\\'], ['D:\\', 'D:\\'], ['E:\\ (USB)', 'E:\\']].map(([name, p2]) => ({ name, path: p2, drive: true })) };
+        const kids = TREE[at] || [];
+        let parent = /^[A-Z]:\\$/.test(at) ? '' : at.slice(0, at.lastIndexOf('\\'));
+        if (/^[A-Z]:$/.test(parent)) parent += '\\';
+        return { path: at, parent, dirs: kids.map(n => ({ name: n, path: (at.endsWith('\\') ? at : at + '\\') + n })) };
+      }
+      if (seg[0] === 'items') {
+        if (m === 'GET') return db.unmatched.map(u => ({ ...u, matched: false, thumbUrl: null }));
+        if (m === 'PATCH') { db.unmatched = db.unmatched.filter(u => u.id !== seg[1]); return { ok: true }; }
+      }
+      if (path === 'tmdb/search') {
+        const q2 = (qs.get('q') || '').trim(); if (!q2) return [];
+        const base = q2.replace(/(^|\s)\S/g, c => c.toUpperCase());
+        return [
+          { id: 101, title: base, year: 2019, overview: `${base} için bulunan en yakın sonuç. Afiş, özet ve puan bu kayıttan alınacak.`, hue: 30 },
+          { id: 102, title: base + ': Yeniden', year: 2022, overview: 'Aynı adı taşıyan daha yeni bir yapım.', hue: 200 },
+          { id: 103, title: 'The ' + base, year: 2008, overview: 'Eski bir uyarlama.', hue: 120 }
+        ];
+      }
+      if (seg[0] === 'devices') {
+        if (m === 'GET') return db.devices.map(d => ({ ...d }));
+        const d = db.devices.find(x => x.id === seg[1]); if (!d) throw new Error('Cihaz bulunamadı');
+        if (m === 'DELETE') { db.devices = db.devices.filter(x => x !== d); return { ok: true }; }
+        d.status = b.status; return { ...d };
+      }
+      if (path === 'settings') {
+        if (m === 'GET') return { ...db.settings };
+        const { tmdbKey, ...rest } = b; Object.assign(db.settings, rest);
+        if (tmdbKey !== undefined) { db.settings.tmdbKeySet = !!tmdbKey; db.settings.tmdbKeyHint = tmdbKey ? '••••' + tmdbKey.slice(-4) : ''; }
+        return { ...db.settings };
+      }
+      if (path === 'settings/test-tmdb') { await wait(600); return { ok: !b.key || /^[0-9a-f]{32}$/i.test(b.key) }; }
+      throw new Error('Bilinmeyen istek: ' + p);
+    }
+  };
+})();
+
+/* ============ durum ve yönlendirme ============ */
+const VIEWS = {
+  genel: { t: 'Genel bakış', i: I.home },
+  kutuphaneler: { t: 'Kütüphaneler', i: I.lib },
+  eslesmeyenler: { t: 'Eşleşmeyenler', i: I.wand },
+  cihazlar: { t: 'Cihazlar', i: I.dev },
+  ayarlar: { t: 'Ayarlar', i: I.gear }
+};
+let status = null, view = 'genel';
+function nav() {
+  $('#nav').innerHTML = Object.entries(VIEWS).map(([k, v]) => {
+    let badge = '';
+    if (status && k === 'eslesmeyenler' && status.unmatched) badge = `<span class="badge soft">${status.unmatched}</span>`;
+    if (status && k === 'cihazlar' && status.pendingDevices) badge = `<span class="badge">${status.pendingDevices}</span>`;
+    return `<a href="#${k}" class="${k === view ? 'on' : ''}" ${k === view ? 'aria-current="page"' : ''}>${v.i}<span>${v.t}</span>${badge}</a>`;
+  }).join('');
+  if (status) $('#foot').innerHTML = `<span><b>${esc(status.name)}</b> · sürüm ${esc(status.version)}</span><span>${API.live ? 'Sunucuya bağlı' : 'Örnek veriyle çalışıyor'}</span>`;
+}
+function route() {
+  const h = location.hash.slice(1);
+  view = VIEWS[h] ? h : 'genel';
+  nav(); render();
+}
+function shell(title, desc, actions = '') {
+  return `${API.live ? '' : `<div class="mock">${I.info}<span>Sunucu bağlı değil, panel örnek veriyle gösteriliyor. Sunucu çalışırken bu sayfa <span class="mono">http://localhost:8420</span> adresinden gerçek veriyle açılır.</span></div>`}
+  <div class="page-h"><div><h1>${title}</h1>${desc ? `<p>${desc}</p>` : ''}</div>${actions ? `<div class="act">${actions}</div>` : ''}</div>`;
+}
+async function render() {
+  const m = $('#main');
+  try {
+    if (view === 'genel') m.innerHTML = await vGenel();
+    else if (view === 'kutuphaneler') m.innerHTML = await vLibs();
+    else if (view === 'eslesmeyenler') m.innerHTML = await vUnmatched();
+    else if (view === 'cihazlar') m.innerHTML = await vDevices();
+    else m.innerHTML = await vSettings();
+    m.classList.remove('view'); void m.offsetWidth; m.classList.add('view');
+    bind();
+    if (view === 'genel') liveGenel();
+  } catch (e) { m.innerHTML = shell('Bir sorun oldu', '') + `<div class="card card-b">${esc(e.message)}</div>`; }
+}
+async function refreshStatus() {
+  try { status = await API.get('status'); } catch (e) { status = null; }
+  nav();
+  if (view === 'genel') liveGenel();
+}
+
+/* ============ genel bakış ============ */
+const streamRow = s => `<div class="stream"><div class="thumb">${img(s.posterUrl, s.title, s.hue)}</div>
+  <div style="min-width:0"><b>${esc(s.title)}</b><div class="d">${PLAT[s.platform] || I.dev}${esc(s.device)}${s.subtitle ? ' · ' + esc(s.subtitle) : ''}</div><div class="bar"><i style="width:${(s.position / Math.max(1, s.duration) * 100).toFixed(1)}%"></i></div></div>
+  <div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end">${s.mode === 'direct' ? `<span class="chip ok">${I.bolt}Doğrudan</span>` : `<span class="chip warn">${I.refresh}Dönüştürülüyor</span>`}<span class="mono" style="font-size:12px;color:var(--fg-faint)">${fmtT(s.position)} / ${fmtT(s.duration)}</span></div></div>`;
+async function vGenel() {
+  if (!status) await refreshStatus();
+  const s = status;
+  if (!s) return shell('Genel bakış', '') + `<div class="card hero"><div><div class="st"><span class="pulse off"></span>Sunucuya ulaşılamıyor</div><div class="sub">Sunucunun çalıştığından emin ol.</div></div></div>`;
+  const url = `http://${s.address}:${s.port}`;
+  return shell('Genel bakış', 'Sunucunun durumu, şu an izlenenler ve tarama ilerlemesi.') + `
+  <section class="card hero">
+    <div style="min-width:0">
+      <div class="st"><span class="pulse"></span>Sunucu çalışıyor</div>
+      <div class="sub"><span>${esc(s.name)}</span><span id="gUp">Açık kalma süresi ${fmtUp(s.uptimeSec)}</span><span>${s.tmdb.configured ? 'TMDB bağlı' : 'TMDB anahtarı yok · kapaklar videodan'}</span></div>
+      <div class="addr"><span>${esc(url)}</span><button class="ib" data-copy="${esc(url)}" aria-label="Adresi kopyala">${I.copy}</button></div>
+    </div>
+    <svg class="hero-omega" viewBox="0 0 120 104" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 96 H40 L38.2 77.1 A38 38 0 1 1 81.8 77.1 L80 96 H106"/></svg>
+  </section>
+  <section class="stats">
+    <div class="card stat"><div class="k">Toplam öğe</div><div class="v">${s.items.toLocaleString('tr-TR')}</div><div class="n">${s.libraries} kütüphanede</div></div>
+    <div class="card stat"><div class="k">Toplam boyut</div><div class="v">${fmtSize(s.sizeBytes).replace(/ (\S+)$/, '<small>$1</small>')}</div><div class="n">Yerel diskte</div></div>
+    <div class="card stat"><div class="k">Aktif yayın</div><div class="v" id="gStreams">${s.streams.length}</div><div class="n" id="gTrans"></div></div>
+    <div class="card stat"><div class="k">Eşleşmeyen</div><div class="v">${s.unmatched}</div><div class="n">${s.unmatched ? '<a href="#eslesmeyenler" style="color:var(--accent);text-decoration:none">Düzeltmeye git</a>' : 'Hepsi eşleşmiş'}</div></div>
+  </section>
+  <div class="grid2">
+    <section class="card"><div class="card-h"><h2>Şu an izleniyor</h2></div><div class="card-b" id="gStreamList"></div></section>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <section class="card scan"><div class="card-h"><h2>Tarama</h2><span class="r" id="gScanChip"></span></div><div class="card-b" id="gScan"></div></section>
+      <section class="card"><div class="card-h"><h2>Son eklenenler</h2></div><div class="card-b"><div class="recent">${(s.recent || []).map(r => `<div class="thumb" title="${esc(r.title)}">${img(r.posterUrl, r.title, r.hue)}</div>`).join('') || '<div class="empty">Henüz bir şey eklenmedi.</div>'}</div></div></section>
+    </div>
+  </div>`;
+}
+function liveGenel() {
+  const s = status; if (!s || !$('#gScan')) return;
+  const sc = s.scan || {}, pct = sc.done / Math.max(1, sc.total) * 100;
+  $('#gScanChip').innerHTML = sc.active ? `<span class="chip acc">${I.refresh}Taranıyor</span>` : `<span class="chip ok">${I.check}Güncel</span>`;
+  $('#gScan').innerHTML = sc.active
+    ? `<div class="num"><span>${sc.done} / ${sc.total} dosya</span><span>%${Math.round(pct)}</span></div><div class="bar run"><i style="width:${pct.toFixed(1)}%"></i></div><div class="file">${esc(sc.current || '')}</div>`
+    : `<div class="num"><span>Tüm kütüphaneler güncel. Klasörlere yeni dosya eklendiğinde kendiliğinden taranır.</span></div>`;
+  $('#gStreamList').innerHTML = s.streams.length ? s.streams.map(streamRow).join('') : '<div class="empty">Şu an kimse izlemiyor.</div>';
+  $('#gStreams').textContent = s.streams.length;
+  const tr = s.streams.filter(x => x.mode === 'transcode').length;
+  $('#gTrans').textContent = s.streams.length ? (tr ? `${tr} tanesi dönüştürülüyor` : 'Hepsi doğrudan oynatılıyor') : 'Boşta';
+  $('#gUp').textContent = `Açık kalma süresi ${fmtUp(s.uptimeSec)}`;
+}
+
+/* ============ kütüphaneler ============ */
+async function vLibs() {
+  const libs = await API.get('libraries');
+  return shell('Kütüphaneler', 'Hangi klasörlerin yayınlanacağını seç. Klasöre yeni dosya kopyaladığında kütüphane kendiliğinden güncellenir.', `<button class="btn pri" id="addLib">${I.plus}Klasör ekle</button>`) +
+  (libs.length ? `<div class="libs">${libs.map(l => `<div class="card lib ${l.enabled ? '' : 'off'}" data-id="${l.id}" data-name="${esc(l.name)}">
+    <div class="ic">${(KINDS[l.kind] || KINDS.karisik)[1]}</div>
+    <div style="min-width:0"><b>${esc(l.name)} <span class="chip">${(KINDS[l.kind] || KINDS.karisik)[0]}</span>${l.scanning ? `<span class="chip acc">${I.refresh}Taranıyor</span>` : ''}${l.missing ? `<span class="chip bad">${I.info}Klasör bulunamadı</span>` : ''}</b><div class="p">${esc(l.path)}</div></div>
+    <div class="m">${l.items.toLocaleString('tr-TR')} öğe · ${fmtSize(l.sizeBytes)}<br><span style="color:var(--fg-faint)">${l.lastScan ? 'Son tarama ' + ago(l.lastScan) : 'Henüz taranmadı'}</span></div>
+    <div class="acts"><button class="ib" data-scan="${l.id}" aria-label="${esc(l.name)} kütüphanesini yeniden tara">${I.refresh}</button><button class="ib" data-del="${l.id}" aria-label="${esc(l.name)} kütüphanesini kaldır">${I.trash}</button><button class="sw" role="switch" aria-checked="${l.enabled}" data-tog="${l.id}" aria-label="${esc(l.name)} yayında"></button></div>
+  </div>`).join('')}</div>` : `<div class="card"><div class="empty" style="padding:50px 20px">${I.folder.replace('<svg', '<svg style="width:40px;height:40px;margin:0 auto 12px;color:var(--accent)"')}Henüz klasör eklenmedi.<br>Filmlerinin durduğu klasörü seçerek başla, örneğin <span class="mono">C:\\Filmler</span>.</div></div>`);
+}
+
+function modal(title, body, foot) {
+  const sc = document.createElement('div'); sc.className = 'scrim';
+  sc.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-h"><h3>${title}</h3><button class="ib" data-x aria-label="Kapat">${I.close}</button></div><div class="modal-b">${body}</div>${foot ? `<div class="modal-f">${foot}</div>` : ''}</div>`;
+  document.body.appendChild(sc); requestAnimationFrame(() => sc.classList.add('show'));
+  const close = () => { sc.classList.remove('show'); setTimeout(() => sc.remove(), 260); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  sc.addEventListener('click', e => { if (e.target === sc || e.target.closest('[data-x]')) close(); });
+  return { el: sc, close };
+}
+function addLibrary() {
+  let picked = '', kind = 'film';
+  const md = modal('Klasör ekle', `
+    <div class="fl"><span>Klasör</span><div class="crumbs" id="mCrumbs"></div><div class="dirs" id="mDirs"></div></div>
+    <div class="picked" id="mPicked" hidden>${I.folder}<span id="mPickedT"></span></div>
+    <div class="fl"><label for="mName">Raf adı</label><input class="inp" id="mName" placeholder="Örneğin: Filmler"></div>
+    <div class="fl"><span>İçerik türü</span><div class="kinds" id="mKinds">${Object.entries(KINDS).map(([k, [n, ic]]) => `<button class="kind" data-k="${k}">${ic}${n}</button>`).join('')}</div>
+    <div style="font-size:12px;color:var(--fg-faint)" id="mKindHint"></div></div>`,
+    `<button class="btn sec" data-x>Vazgeç</button><button class="btn pri" id="mAdd" disabled>${I.plus}Ekle ve tara</button>`);
+  const HINT = { film: 'Her dosya bir film sayılır; afiş ve özet TMDB\'den aranır.', dizi: 'Dosya adındaki S01E03 gibi kalıplardan sezon ve bölüm çıkarılır.', ambiyans: 'Eşleşme aranmaz; kapak videodan seçilir, döngüde oynar.', karisik: 'Her dosya için en uygun tür tahmin edilir.' };
+  const setKind = k => { kind = k; $$('.kind', md.el).forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('#mKindHint').textContent = HINT[k]; };
+  setKind(kind);
+  const go = async p => {
+    const r = await API.get('browse?path=' + encodeURIComponent(p)), cur = r.path;
+    const segs = cur ? cur.split('\\').filter(Boolean) : [];
+    $('#mCrumbs').innerHTML = `<button data-go="">Bu bilgisayar</button>` + segs.map((s2, i) => `<i>›</i><button data-go="${esc(segs.slice(0, i + 1).join('\\') + (i === 0 ? '\\' : ''))}">${esc(s2)}</button>`).join('');
+    $('#mDirs').innerHTML = (cur ? `<button class="dir" data-go="${esc(r.parent || '')}">${I.up}<span>Üst klasör</span></button>` : '') +
+      (r.dirs.length ? r.dirs.map(d => `<button class="dir" data-go="${esc(d.path)}">${d.drive ? I.drive : I.folder}<span>${esc(d.name)}</span><span class="chev" style="flex:none;width:16px">${I.chev}</span></button>`).join('') : '<div class="empty">Bu klasörde alt klasör yok.</div>');
+    picked = cur && !/^[A-Za-z]:\\?$/.test(cur) ? cur : '';
+    $('#mPicked').hidden = !picked; $('#mPickedT').textContent = picked ? `Seçilen: ${picked}` : '';
+    if (picked && !$('#mName').dataset.touched) $('#mName').value = picked.split('\\').filter(Boolean).pop();
+    $('#mAdd').disabled = !picked;
+  };
+  md.el.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go).catch(er => toast(esc(er.message), I.info)); const k = e.target.closest('.kind'); if (k) setKind(k.dataset.k); });
+  $('#mName').addEventListener('input', e => { e.target.dataset.touched = '1'; });
+  $('#mAdd').addEventListener('click', async () => {
+    $('#mAdd').disabled = true;
+    try { const l = await API.post('libraries', { path: picked, name: $('#mName').value.trim(), kind }); md.close(); toast(`<b>${esc(l.name)}</b> eklendi, taranıyor`); render(); refreshStatus(); }
+    catch (er) { toast(esc(er.message), I.info); $('#mAdd').disabled = false; }
+  });
+  go('').catch(er => toast(esc(er.message), I.info));
+}
+
+/* ============ eşleşmeyenler ============ */
+async function vUnmatched() {
+  const items = await API.get('items?unmatched=1');
+  return shell('Eşleşmeyenler', 'TMDB\'de karşılığı bulunamayan dosyalar. Kütüphanede videodan seçilen bir kareyle görünürler; istersen doğru filmle eşleştirebilir ya da başlığı elle yazabilirsin.') +
+  (items.length ? `<div class="um">${items.map(u => `<div class="card umc">
+    <div class="thumb wide">${img(u.thumbUrl, u.file.replace(/\.[^.]+$/, ''), u.hue, true)}${u.frame ? `<span class="tag">Kare ${esc(u.frame)}</span>` : ''}</div>
+    <div class="ti"><div class="f">${esc(u.file)}</div><div class="g">${fmtT(u.durationSec)} · ${u.height ? (u.height >= 2000 ? '4K' : u.height + 'p') : '?'} ${esc((u.vcodec || '').toUpperCase())} · ${fmtSize(u.sizeBytes)}</div>
+    <div class="bt"><button class="btn sec sm" data-fix="${u.id}" data-file="${esc(u.file)}">${I.search}Eşleştir</button><button class="btn sec sm" data-keep="${u.id}">Kare kapakla bırak</button></div></div>
+  </div>`).join('')}</div>` : `<div class="card"><div class="empty" style="padding:50px 20px">Her şey eşleşmiş görünüyor.</div></div>`);
+}
+function fixItem(id, file) {
+  const guess = file.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').replace(/\b(19|20)\d{2}\b.*/, '').replace(/\b(2160p|1080p|720p|x26[45]|hevc|final|v\d)\b/gi, '').replace(/\s+/g, ' ').trim();
+  let sel = null;
+  const md = modal('Eşleştir', `<div class="mono" style="font-size:12.5px;color:var(--fg-dim);word-break:break-all">${esc(file)}</div>
+    <div class="fl"><label for="fQ">TMDB'de ara</label><div class="ig"><input class="inp" id="fQ" value="${esc(guess)}"><button class="btn sec" id="fGo">${I.search}Ara</button></div></div>
+    <div class="results" id="fRes"></div>
+    <div class="fl"><label for="fT">Ya da başlığı elle yaz</label><input class="inp" id="fT" placeholder="Kütüphanede görünecek ad"></div>`,
+    `<button class="btn sec" data-x>Vazgeç</button><button class="btn pri" id="fSave">${I.check}Kaydet</button>`);
+  const search = async () => {
+    $('#fRes').innerHTML = '<div class="empty">Aranıyor…</div>'; sel = null;
+    try {
+      const r = await API.get('tmdb/search?q=' + encodeURIComponent($('#fQ').value));
+      $('#fRes').innerHTML = r.length ? r.map(x => `<button class="res" data-tid="${x.id}" data-kind="${esc(x.mediaType || 'movie')}"><div class="thumb">${img(x.posterUrl, x.title, x.hue)}</div><div style="min-width:0"><b>${esc(x.title)}</b> <span style="color:var(--fg-faint);font-size:12.5px">${x.year || ''}</span><p>${esc(x.overview || '')}</p></div><span class="ok">${I.check}</span></button>`).join('') : '<div class="empty">Sonuç yok. Başlığı elle yazabilirsin.</div>';
+    } catch (e) { $('#fRes').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  };
+  $('#fGo').onclick = search; $('#fQ').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+  $('#fRes').addEventListener('click', e => { const b = e.target.closest('.res'); if (!b) return; sel = { tmdbId: +b.dataset.tid, mediaType: b.dataset.kind }; $$('.res', md.el).forEach(x => x.classList.toggle('on', x === b)); });
+  $('#fSave').onclick = async () => {
+    const title = $('#fT').value.trim();
+    if (!sel && !title) { toast('Bir sonuç seç ya da başlık yaz', I.info); return; }
+    try { await API.patch('items/' + id, sel || { title }); md.close(); toast('Kaydedildi, kütüphane güncellendi'); render(); refreshStatus(); }
+    catch (e) { toast(esc(e.message), I.info); }
+  };
+  if (guess) search();
+}
+
+/* ============ cihazlar ============ */
+async function vDevices() {
+  const devs = await API.get('devices');
+  const pend = devs.filter(d => d.status === 'pending'), rest = devs.filter(d => d.status !== 'pending');
+  const st = d => d.status === 'approved' ? `<span class="chip ok">${I.check}İzinli</span>` : `<span class="chip bad">${I.ban}Engelli</span>`;
+  return shell('Cihazlar', 'Kütüphaneyi yalnızca izin verdiğin cihazlar görebilir. Yeni bir cihaz ilk kez bağlandığında burada onay bekler. Bu bilgisayardan açılan panelin izne ihtiyacı yok.') +
+  pend.map(d => `<div class="card pend"><div class="ic">${PLAT[d.platform] || I.dev}</div><div style="min-width:0"><b>${esc(d.name)}</b> bağlanmak istiyor<div class="s">${esc(d.ip)} · ${ago(d.lastSeen)}</div></div>
+    <div class="bt"><button class="btn sec sm" data-dst="${d.id}" data-v="blocked">${I.ban}Engelle</button><button class="btn pri sm" data-dst="${d.id}" data-v="approved">${I.check}İzin ver</button></div></div>`).join('') +
+  `<section class="card"><div class="devs">${rest.length ? rest.map(d => `<div class="dev"><div class="ic">${PLAT[d.platform] || I.dev}</div>
+    <div style="min-width:0"><b>${esc(d.name)}</b><div class="s">${esc(d.ip)} · son görülme ${ago(d.lastSeen)}</div></div>${st(d)}
+    <div style="display:flex;gap:4px">${d.status === 'approved' ? `<button class="btn sec sm" data-dst="${d.id}" data-v="blocked">Engelle</button>` : `<button class="btn sec sm" data-dst="${d.id}" data-v="approved">İzin ver</button>`}<button class="ib" data-ddel="${d.id}" aria-label="${esc(d.name)} cihazını unut">${I.trash}</button></div></div>`).join('') : '<div class="empty">Henüz başka cihaz bağlanmadı.</div>'}</div></section>`;
+}
+
+/* ============ ayarlar ============ */
+async function vSettings() {
+  const s = await API.get('settings');
+  return shell('Ayarlar', '') + `<section class="card"><div class="form">
+    <div class="row"><div><label for="sName">Sunucu adı</label><div class="hint">Uygulamalarda ağdaki sunucu bu adla görünür.</div></div><input class="inp" id="sName" value="${esc(s.serverName)}" maxlength="40"></div>
+    <div class="row"><div><label for="sPort">Port</label><div class="hint">Değiştirirsen sunucu yeniden başlatıldığında geçerli olur.</div></div><input class="inp mono" id="sPort" type="number" min="1024" max="65535" value="${s.port}"></div>
+    <div class="row"><div><span class="lb">Dönüştürme kalitesi</span><div class="hint">Yalnızca formatı oynatamayan cihazlar (web, TV tarayıcısı) için kullanılır.</div></div><div class="seg" id="sQ">${['720p', '1080p', '4K'].map(q => `<button data-q="${q}" class="${q === s.transcodeQuality ? 'on' : ''}">${q}</button>`).join('')}</div></div>
+    <div class="row"><div><span class="lb">Windows açılınca başlat</span><div class="hint">Sunucu arka planda sessizce çalışır.</div></div><button class="sw" role="switch" id="sAuto" aria-checked="${!!s.autostart}" aria-label="Windows açılınca başlat"></button></div>
+    <div class="row"><div><label for="sKey">TMDB anahtarı</label><div class="hint">${s.tmdbKeySet ? `Kayıtlı anahtar: <span class="mono">${esc(s.tmdbKeyHint)}</span>. Değiştirmek için yenisini yaz.` : 'Afiş, özet ve puanlar için. Boş bırakırsan kapaklar videodan seçilir.'}</div></div>
+      <div class="ig"><input class="inp mono" id="sKey" type="password" autocomplete="off" placeholder="${s.tmdbKeySet ? 'Değiştirmek için yeni anahtar' : '32 karakterlik API anahtarı'}"><button class="btn sec" id="sTest">${I.key}Dene</button></div></div>
+  </div><div class="save-bar"><button class="btn pri" id="sSave">${I.check}Kaydet</button></div></section>
+  <section class="card"><div class="form">
+    <div class="row"><div><span class="lb">Sunucuyu kapat</span><div class="hint">Telefon ve TV bağlantısı kesilir. Yeniden açmak için masaüstündeki <b>Omega Sunucu</b> kısayoluna çift tıkla.</div></div><button class="btn dng" id="sStop">Kapat</button></div>
+  </div></section>`;
+}
+
+/* ============ etkileşimler ============ */
+function bind() {
+  $$('[data-copy]').forEach(b => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Adres kopyalandı'); } catch (e) { toast('Kopyalanamadı, adresi elle seç', I.info); } }; });
+  const add = $('#addLib'); if (add) add.onclick = addLibrary;
+  $$('[data-tog]').forEach(b => { b.onclick = async () => {
+    const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); b.closest('.lib').classList.toggle('off', !on);
+    try { await API.patch('libraries/' + b.dataset.tog, { enabled: on }); toast(on ? 'Kütüphane yayında' : 'Kütüphane gizlendi, dosyalar silinmedi'); refreshStatus(); } catch (e) { toast(esc(e.message), I.info); }
+  }; });
+  $$('[data-scan]').forEach(b => { b.onclick = async () => { b.classList.add('spin'); try { await API.post('libraries/' + b.dataset.scan + '/scan'); toast('Tarama başladı'); setTimeout(render, 400); refreshStatus(); } catch (e) { toast(esc(e.message), I.info); b.classList.remove('spin'); } }; });
+  $$('[data-del]').forEach(b => { b.onclick = () => {
+    const name = b.closest('.lib').dataset.name;
+    const md = modal('Kütüphaneyi kaldır', `<p style="margin:0"><b>${esc(name)}</b> kütüphaneden kaldırılsın mı? Diskteki dosyalara dokunulmaz; sadece yayından çıkar ve bu klasörün izleme geçmişi silinir.</p>`, `<button class="btn sec" data-x>Vazgeç</button><button class="btn dng" id="dOk">${I.trash}Kaldır</button>`);
+    $('#dOk').onclick = async () => { try { await API.del('libraries/' + b.dataset.del); md.close(); toast(`${esc(name)} kaldırıldı`); render(); refreshStatus(); } catch (e) { toast(esc(e.message), I.info); } };
+  }; });
+  $$('[data-fix]').forEach(b => { b.onclick = () => fixItem(b.dataset.fix, b.dataset.file); });
+  $$('[data-keep]').forEach(b => { b.onclick = async () => { try { await API.patch('items/' + b.dataset.keep, { keepFrame: true }); toast('Kare kapakla bırakıldı'); render(); refreshStatus(); } catch (e) { toast(esc(e.message), I.info); } }; });
+  $$('[data-dst]').forEach(b => { b.onclick = async () => { try { const d = await API.patch('devices/' + b.dataset.dst, { status: b.dataset.v }); toast(d.status === 'approved' ? `${esc(d.name)} artık kütüphaneyi görebilir` : `${esc(d.name)} engellendi`, d.status === 'approved' ? I.check : I.ban); render(); refreshStatus(); } catch (e) { toast(esc(e.message), I.info); } }; });
+  $$('[data-ddel]').forEach(b => { b.onclick = async () => { try { await API.del('devices/' + b.dataset.ddel); toast('Cihaz unutuldu. Tekrar bağlanırsa yeniden onay ister.'); render(); refreshStatus(); } catch (e) { toast(esc(e.message), I.info); } }; });
+  const q = $('#sQ'); if (q) q.onclick = e => { const b = e.target.closest('button'); if (b) $$('button', q).forEach(x => x.classList.toggle('on', x === b)); };
+  const au = $('#sAuto'); if (au) au.onclick = () => au.setAttribute('aria-checked', au.getAttribute('aria-checked') !== 'true');
+  const ts = $('#sTest'); if (ts) ts.onclick = async () => {
+    ts.disabled = true;
+    try { const k = $('#sKey').value.trim(); const r = await API.post('settings/test-tmdb', k ? { key: k } : {}); toast(r.ok ? 'TMDB anahtarı çalışıyor' : 'TMDB bu anahtarı kabul etmedi', r.ok ? I.check : I.info); }
+    catch (e) { toast(esc(e.message), I.info); } finally { ts.disabled = false; }
+  };
+  const st = $('#sStop'); if (st) st.onclick = () => {
+    if (!API.live) { toast('Örnek veri modunda sunucu yok', I.info); return; }
+    const md = modal('Sunucuyu kapat', '<p style="margin:0">Sunucu kapatılsın mı? İzleyen cihazlarda yayın durur. İlerlemeler ve ayarlar kaydedilir.</p>', `<button class="btn sec" data-x>Vazgeç</button><button class="btn dng" id="stOk">Kapat</button>`);
+    $('#stOk').onclick = async () => {
+      try { await API.post('shutdown'); } catch (e) { /* yanıt gelmeden kapanmış olabilir */ }
+      md.close();
+      document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;font:500 16px system-ui;color:#a3a8bb;background:#07080d;text-align:center;padding:24px"><div><div style="font-size:22px;color:#eef0f7;margin-bottom:8px">Sunucu kapatıldı</div>Yeniden açmak için masaüstündeki <b style="color:#eef0f7">Omega Sunucu</b> kısayoluna çift tıkla.</div></div>';
+    };
+  };
+  const sv = $('#sSave'); if (sv) sv.onclick = async () => {
+    const body = { serverName: $('#sName').value.trim() || 'OMEGA-PC', port: +$('#sPort').value || 8420, transcodeQuality: $('#sQ .on').dataset.q, autostart: $('#sAuto').getAttribute('aria-checked') === 'true' };
+    const k = $('#sKey').value.trim(); if (k) body.tmdbKey = k;
+    sv.disabled = true;
+    try { await API.patch('settings', body); toast('Ayarlar kaydedildi'); render(); refreshStatus(); } catch (e) { toast(esc(e.message), I.info); sv.disabled = false; }
+  };
+}
+
+/* ============ başlat ============ */
+addEventListener('hashchange', route);
+(async () => {
+  await API.probe();
+  await refreshStatus();
+  route();
+  setInterval(refreshStatus, 2000);
+})();
+})();
+</script>
